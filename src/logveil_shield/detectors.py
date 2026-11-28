@@ -139,7 +139,7 @@ DETECTORS: list[Detector] = [
     ),
     _d(
         "API_SECRET",
-        r"(?i)(?P<key>(?:[A-Za-z_][A-Za-z0-9_]*)?(?:api[_-]?key|api[_-]?secret|secret|password|passwd|pwd|token|client[_-]?secret)[A-Za-z0-9_]*)\s*[:=]\s*(?P<q>['\"]?)(?P<value>[^\s\"'#;,]{4,})(?P=q)",
+        r"(?i)(?P<key_quote>['\"]?)(?P<key>(?:[A-Za-z_][A-Za-z0-9_]*)?(?:api[_-]?key|api[_-]?secret|secret|password|passwd|pwd|token|client[_-]?secret)[A-Za-z0-9_]*)(?P=key_quote)\s*[:=]\s*(?P<q>['\"])?(?P<value>(?(q)(?:\\[^\r\n]|(?!(?P=q))[^\r\n\\]){4,}|[^\s\"'#;,]{4,}))(?(q)(?P=q))",
         "Generic api_key / secret / password assignments.",
         value_group="value",
         validator=_not_placeholder,

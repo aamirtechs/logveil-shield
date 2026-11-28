@@ -69,6 +69,16 @@ class DetectorTest(unittest.TestCase):
         self.assertEqual(matches[0].group("key"), "api_key")
         self.assertEqual(matches[0].group("value"), "hunter2secret")
 
+    def test_generic_assignment_with_quoted_keys(self):
+        for source in ['"password": "synthetic-value"', "'api_key': 'synthetic-value'",
+                       '"CLIENT_SECRET" = "synthetic-value"']:
+            with self.subTest(source=source):
+                matches = _matches("API_SECRET", source)
+                self.assertEqual(len(matches), 1)
+                self.assertEqual(matches[0].group("value"), "synthetic-value")
+        self.assertEqual(_matches("API_SECRET", '"password": "changeme"'), [])
+        self.assertEqual(_matches("API_SECRET", '"username": "synthetic-value"'), [])
+
     def test_generic_assignment_ignores_placeholders(self):
         self.assertEqual(len(_matches("API_SECRET", "api_key=changeme")), 0)
         self.assertEqual(len(_matches("API_SECRET", 'password="xxx"')), 0)
