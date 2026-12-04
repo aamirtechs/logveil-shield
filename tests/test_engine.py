@@ -6,6 +6,33 @@ from logveil_shield.engine import Redactor
 
 
 class RedactModeTest(unittest.TestCase):
+    def test_json_secret_keys_keep_valid_json_and_redact_all_modes(self):
+        import json
+
+        source = '{"password":"synthetic-secret","user":"reader"}'
+        for mode in ("redact", "tokenize", "hash"):
+            with self.subTest(mode=mode):
+                redactor = Redactor(mode=mode)
+                self.assertTrue(redactor.found_any(source))
+                output = redactor.scrub(source)
+                parsed = json.loads(output)
+                self.assertEqual(parsed["user"], "reader")
+                self.assertNotIn("synthetic-secret", output)
+                self.assertEqual(redactor.counts, {"API_SECRET": 1})
+
+    def test_quoted_secret_redacts_escaped_delimiters_and_spaces(self):
+        import json
+
+        for value in ['synthetic"quoted-tail', 'synthetic\\backslash-tail', 'synthetic secret tail']:
+            with self.subTest(value=value):
+                source = json.dumps({"password": value, "user": "reader"})
+                redactor = Redactor()
+                output = redactor.scrub(source)
+                self.assertEqual(json.loads(output), {
+                    "password": "[REDACTED:API_SECRET]", "user": "reader",
+                })
+                self.assertEqual(redactor.counts, {"API_SECRET": 1})
+
     def test_basic_redact(self):
         r = Redactor(mode="redact")
         out = r.scrub("email jane@example.com from 10.0.0.1")
